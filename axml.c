@@ -10120,6 +10120,7 @@ void masterBarrier(int jobType, tree *tr)
     sum;
 
   jobCycle = !jobCycle;
+  __sync_synchronize();
   threadJob = (jobType << 16) + jobCycle;
 
   execFunction(tr, tr, 0, n);
@@ -10131,6 +10132,8 @@ void masterBarrier(int jobType, tree *tr)
 	sum += barrierBuffer[i];
     }
   while(sum < n);  
+
+  __sync_synchronize();
 
   for(i = 1; i < n; i++)
     barrierBuffer[i] = 0;
@@ -10178,11 +10181,13 @@ static void *likelihoodThread(void *tData)
   while(1)
     {
       while (myCycle == threadJob);
+      __sync_synchronize();
       myCycle = threadJob;
 
       execFunction(tr, localTree, tid, n);
 
    
+      __sync_synchronize();
       barrierBuffer[tid] = 1;     
     }
 
